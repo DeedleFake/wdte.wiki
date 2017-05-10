@@ -60,7 +60,7 @@ Now that the initial definitions are out of the way, how about an example with a
 06   default => + (fib (- n 1)) (fib (- n 2));
 07 };
 08
-09 # There isn't really an entrypoint per-se, but the library can call
+09 # There isn't really an entrypoint per-se, but the client can call
 10 # any function it wants to at any time. May as well use 'main'.
 11 main => (
 12   ex.print (fib 5);
