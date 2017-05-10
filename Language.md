@@ -1,3 +1,7 @@
+### Warning
+
+*WDTE is under heavy development. Large parts of the language are not implemented yet or are only partially implemented. While most of the stuff on this page probably won't change much, some stuff very well may at any minute and with little warning. Also, a bunch of the stuff below doesn't actually work yet.*
+
 WDTE is a dynamically-typed, functional-ish, lazily-evaluated scripting language.
 
 <dl>
