@@ -44,7 +44,7 @@ Here's a list of all of the keywords, including symbols:
 * `default`
 
 
-Now that the initial definitions are out of the way, how about an example? The following module contains every syntactic structure in the language.
+Now that the initial definitions are out of the way, how about an example with a line-by-line walkthrough? The following module contains every syntactic structure in the language.
 
 ```
 01 'example' => ex;
@@ -64,7 +64,7 @@ Now that the initial definitions are out of the way, how about an example? The f
 15 );
 ```
 
-There are a couple of things to note about this example. The first is that if you plug it into the library and try to run a function, it will crash. WDTE defaults to having almost no functions defined for it at all. This includes basic functions such as `+`, `print`, and others. It also defaults to not knowing how to import modules.
+Before getting to the line-by-line walkthrough, there are a couple of things to note about this example. The first is that if you plug it into the library and try to run a function, it will crash. WDTE defaults to having almost no functions defined for it at all. This includes basic functions such as `+`, `print`, and others. It also defaults to not knowing how to import modules.
 
 The second thing to note is the overall structure. A WDTE script, or module, is, at its core, a semicolon-seperated list of import statements and function declarations, in any order. In the above example, there is only one import statement, on line 1. An import statemnt begins with a string literal, which can be either single or double quoted, is followed by an assignment operator (`=>`), and an identifier. When the script is parsed, the client can tell the library how it want to handle imports. For more information, see [the library overview][library-overview].
 
@@ -73,5 +73,23 @@ Now lets walk through the function definitions. Lines 3 through 6 contain a defi
 Besides literals, function references are the simplest type of single. A function reference is an identifier optionally followed by a `.` and another idenentifier. If the second part is absent, the first identifier is assumed to refer to an argument to the current function or, if none match, then to another function declared elsewhere in the same module. If the second part is present, then the first is assumed to be a reference to an import, and the second is a function defined in the imported module. The first is a namespace, in other words. An important thing to note is that only functions declared in imported modules can be accessed from the current module, not modules imported by those other modules.
 
 Switches are WDTE's only conditional expression. They also contain the only non-symbolic keywords in the language. A switch starts with the keyword `switch`, followed by an expression, followed by zero or more semicolon-seperated cases in squigly braces. A case is an expression, the assignment operator, and another expression. Cases are evaluated in the order that they appear. If any of them match the initial expression, then the right-hand side of that case is returned. In place of an expression on the left-hand side, the keyword `default` may be used. If a default case is encountered while checking cases, it is always returned. Once a case is returned, no more cases will be checked. Note that the last case must be followed by a semicolon, unlike with arrays.
+
+On the right-hand side of the default case on line 5 can be found several compounds. A compound is denoted by parantheses, which makes them look a tad lisp-like, but there are a few differences. A compound is a type of expression that contains a semicolon-seperated list of other expressions. Unlike arrays, however, compounds are not a type in and of themselves. When evaluated, a compound evaluates each expression in itself in turn, and returns the result of the last expression. Because of this, a compound containing only a single element, as on line 5, is effectively a subexpression. This allows function calls, complete with arguments, to be passed as arguments to other functions. In this case, the two recursive function calls necessary for a Fibonacci caluclation are being added together.
+
+Moving to the `main` function on lines 8 through 14, things get a little more interesting. The first thing to note is the use of the compound to make main essentially a series of expressions, rather than a simple single-expression form. In this form, a compound is used for bypassing the functional, expression-based syntax that the language defaults to. When main is evaluated, each of the two sub-expressions will be called in the order given. Note as well the trailing semicolon on the second expression; the rules regarding the last semicolon are the same for compounds as they are for arrays.
+
+The first expression of the compound isn't of much interest. It doesn't do anything that wasn't demonstrated in the Fibonacci example. The second, however, demonstrates the previously mentioned chain feature, which is where WDTE's treatement of every single value as a function becomes very useful. A chain can be applied to any non-single expression. It is denoted by the chain operator (`->`) followed by another expression, which itself can contain a chain. The way a chain works can be slightly odd at first, but it's actually fairly simple to work with once you get the hang of it.
+
+Chains are based on the UNIX shell's well known pipe system. Unlike the UNIX shell, however, functions have no concept of stdin and stdout. Worse, they don't even run in parallel, making such a system impractical. Functions *do* have input and output, however, and this is how the chain system works. In a chain, the first function is evaluated. Then the second is evaluated. The output of the first function is then passed to the output of the second. Then the third is evaluated. The output of the previous section is then passed to the output of the third. And so on.
+
+The oddity here is the calling order. In a two element chain, both elements are called with all of their arguments before they ever see each other. Then, because everything is a function, the output of the second can be called *again*, and it is to this call that the output of the first is passed as an argument.
+
+As a simpler example than the above, consider the previous call to `ex.print`. Rather than using a compound, the expression could have been `fib 5 -> ex.print`. This does require the definition of `ex.print` to be set up to handle the usage, but this is as simple as having `ex.print` return itself. If it does, then it will simply be called again with the expression `fib 5` as an argument the second time.
+
+Before finishing, there is one other detail to note. Taking a page from Haskell, functions defined in the script itself may be called with less arguments than they were defined with. When this is done, another function is returned which takes the remaining arguments. This is, in fact, how passing functions around is done at all, as simply referencing the function is the same as calling it with no arguments. Functions defined in Go are not subject to this rule, but may be set up to work like this if they want to. Or they can do something else entirely.
+
+Now that you've finished the language overview, it would be prudent to read the [library overview][library-overview] as well. The language itself is, after all, as mentioned above, completely non-functional without the library.
+
+Get it?
 
 [library-overview]: Library
