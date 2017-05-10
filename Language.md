@@ -43,40 +43,44 @@ Here's a list of all of the keywords, including symbols:
 * `switch`
 * `default`
 
+Comments begin with a `#` and run until the end of the line.
 
 Now that the initial definitions are out of the way, how about an example with a line-by-line walkthrough? The following module contains every syntactic structure in the language.
 
 ```
 01 'example' => ex;
 02
-03 fib n => switch n {
-04   0 => 0;
-05   default => + (fib (- n 1)) (fib (- n 2));
-06 };
-07
-08 main => (
-09   ex.print (fib 5);
-10   stream [5; 3; 8]
-11     -> map (+ 2)
-12     -> collect
-13     -> ex.print
-14   ;
-15 );
+03 # fib returns the nth Fibonacci number.
+04 fib n => switch n {
+05   0 => 0;
+06   default => + (fib (- n 1)) (fib (- n 2));
+07 };
+08
+09 # There isn't really an entrypoint per-se, but the library can call
+10 # any function it wants to at any time. May as well use 'main'.
+11 main => (
+12   ex.print (fib 5);
+13   stream [5; 3; 8]
+14     -> map (+ 2)
+15     -> collect
+16     -> ex.print
+17   ;
+18 );
 ```
 
 Before getting to the line-by-line walkthrough, there are a couple of things to note about this example. The first is that if you plug it into the library and try to run a function, it will crash. WDTE defaults to having almost no functions defined for it at all. This includes basic functions such as `+`, `print`, and others. It also defaults to not knowing how to import modules.
 
 The second thing to note is the overall structure. A WDTE script, or module, is, at its core, a semicolon-seperated list of import statements and function declarations, in any order. In the above example, there is only one import statement, on line 1. An import statemnt begins with a string literal, which can be either single or double quoted, is followed by an assignment operator (`=>`), and an identifier. When the script is parsed, the client can tell the library how it want to handle imports. For more information, see [the library overview][library-overview].
 
-Now lets walk through the function definitions. Lines 3 through 6 contain a definition for a simple, recursive Fibonacci number calculator. A function declaration is an identifier followed by zero or more argument declarations, which are also identifiers, followed by the assignment operator, followed by an expression. An expression is a 'single', which will be explained in a second, followed by zero or more arguments, also singles, optionally followed by a 'chain'. A single is a type of simple expression. It's any expression which contains no arguments, essentially. In other words, it's a single function reference, a literal, a compound, or a switch.
+Now lets walk through the function definitions. Lines 4 through 7 contain a definition for a simple, recursive Fibonacci number calculator. A function declaration is an identifier followed by zero or more argument declarations, which are also identifiers, followed by the assignment operator, followed by an expression. An expression is a 'single', which will be explained in a second, followed by zero or more arguments, also singles, optionally followed by a 'chain'. A single is a type of simple expression. It's any expression which contains no arguments, essentially. In other words, it's a single function reference, a literal, a compound, or a switch.
 
 Besides literals, function references are the simplest type of single. A function reference is an identifier optionally followed by a `.` and another idenentifier. If the second part is absent, the first identifier is assumed to refer to an argument to the current function or, if none match, then to another function declared elsewhere in the same module. If the second part is present, then the first is assumed to be a reference to an import, and the second is a function defined in the imported module. The first is a namespace, in other words. An important thing to note is that only functions declared in imported modules can be accessed from the current module, not modules imported by those other modules.
 
 Switches are WDTE's only conditional expression. They also contain the only non-symbolic keywords in the language. A switch starts with the keyword `switch`, followed by an expression, followed by zero or more semicolon-seperated cases in squigly braces. A case is an expression, the assignment operator, and another expression. Cases are evaluated in the order that they appear. If any of them match the initial expression, then the right-hand side of that case is returned. In place of an expression on the left-hand side, the keyword `default` may be used. If a default case is encountered while checking cases, it is always returned. Once a case is returned, no more cases will be checked. Note that the last case must be followed by a semicolon, unlike with arrays.
 
-On the right-hand side of the default case on line 5 can be found several compounds. A compound is denoted by parantheses, which makes them look a tad lisp-like, but there are a few differences. A compound is a type of expression that contains a semicolon-seperated list of other expressions. Unlike arrays, however, compounds are not a type in and of themselves. When evaluated, a compound evaluates each expression in itself in turn, and returns the result of the last expression. Because of this, a compound containing only a single element, as on line 5, is effectively a subexpression. This allows function calls, complete with arguments, to be passed as arguments to other functions. In this case, the two recursive function calls necessary for a Fibonacci caluclation are being added together.
+On the right-hand side of the default case on line 6 can be found several compounds. A compound is denoted by parantheses, which makes them look a tad lisp-like, but there are a few differences. A compound is a type of expression that contains a semicolon-seperated list of other expressions. Unlike arrays, however, compounds are not a type in and of themselves. When evaluated, a compound evaluates each expression in itself in turn, and returns the result of the last expression. Because of this, a compound containing only a single element, as on line 6, is effectively a subexpression. This allows function calls, complete with arguments, to be passed as arguments to other functions. In this case, the two recursive function calls necessary for a Fibonacci caluclation are being added together.
 
-Moving to the `main` function on lines 8 through 14, things get a little more interesting. The first thing to note is the use of the compound to make main essentially a series of expressions, rather than a simple single-expression form. In this form, a compound is used for bypassing the functional, expression-based syntax that the language defaults to. When main is evaluated, each of the two sub-expressions will be called in the order given. Note as well the trailing semicolon on the second expression; the rules regarding the last semicolon are the same for compounds as they are for arrays.
+Moving to the `main` function on lines 11 through 18, things get a little more interesting. The first thing to note is the use of the compound to make main essentially a series of expressions, rather than a simple single-expression form. In this form, a compound is used for bypassing the functional, expression-based syntax that the language defaults to. When main is evaluated, each of the two sub-expressions will be called in the order given. Note as well the trailing semicolon on the second expression; the rules regarding the last semicolon are the same for compounds as they are for arrays.
 
 The first expression of the compound isn't of much interest. It doesn't do anything that wasn't demonstrated in the Fibonacci example. The second, however, demonstrates the previously mentioned chain feature, which is where WDTE's treatement of every single value as a function becomes very useful. A chain can be applied to any non-single expression. It is denoted by the chain operator (`->`) followed by another expression, which itself can contain a chain. The way a chain works can be slightly odd at first, but it's actually fairly simple to work with once you get the hang of it.
 
