@@ -26,7 +26,25 @@ WDTE only has a handful of types of literals:
   <dd>Array literals are semicolon seperated lists of expressions contained between square brackets. For example, `[3; 5]`. A semicolon before the closing square bracket is technically required by the grammar, but the scanner will insert it automatically if there isn't one there explicitly. In general, don't include the semicolon for single-line literals, but do include it for multiline literals.</dd>
 </dl>
 
-Now that the initial definitions are out of the way, how about an example? The following code contains every syntactic structure in the language.
+Along with the above literals, there are a number of keywords and symbols, as well as identifiers. Identifiers are differentiated from strings by not being surrounded by quotes. Other than that, they may contain any character that wouldn't cause an ambiguity with the keywords, symbols, or literals. For example, the aforementioned `+3` is a valid identifier. Don't use it though. That would be dumb. Identifiers are used for denoting functions, arguments, and imports.
+
+Here's a list of all of the keywords, including symbols:
+
+* `.`
+* `->`
+* `{`
+* `}`
+* `[`
+* `]`
+* `(`
+* `)`
+* `=>`
+* `;`
+* `switch`
+* `default`
+
+
+Now that the initial definitions are out of the way, how about an example? The following module contains every syntactic structure in the language.
 
 ```
 01 'example' => ex;
@@ -37,7 +55,7 @@ Now that the initial definitions are out of the way, how about an example? The f
 06 };
 07
 08 main => (
-09   fib 5 -> ex.print;
+09   ex.print (fib 5);
 10   stream [5; 3; 8]
 11     -> map (+ 2)
 12     -> collect
@@ -46,6 +64,14 @@ Now that the initial definitions are out of the way, how about an example? The f
 15 );
 ```
 
-There are a couple of things to note about this example. The first is that if you plug it into the library and try to run a function, it will crash. WDTE defaults to having almost no functions defined for it at all. This includes basic functions such as `+`, `print`, and others.
+There are a couple of things to note about this example. The first is that if you plug it into the library and try to run a function, it will crash. WDTE defaults to having almost no functions defined for it at all. This includes basic functions such as `+`, `print`, and others. It also defaults to not knowing how to import modules.
 
-The second thing to note is the overall structure. A WDTE script is, at its core, a list of import statements and function declarations, in any order. In the above example, there is only one import statement, on line 1. An import statemnt begins with a string literal, which can be either single or double quoted, is followed by an assignment operator (`=>`), an identifier
+The second thing to note is the overall structure. A WDTE script, or module, is, at its core, a semicolon-seperated list of import statements and function declarations, in any order. In the above example, there is only one import statement, on line 1. An import statemnt begins with a string literal, which can be either single or double quoted, is followed by an assignment operator (`=>`), and an identifier. When the script is parsed, the client can tell the library how it want to handle imports. For more information, see [the library overview][library-overview].
+
+Now lets walk through the function definitions. Lines 3 through 6 contain a definition for a simple, recursive Fibonacci number calculator. A function declaration is an identifier followed by zero or more argument declarations, which are also identifiers, followed by the assignment operator, followed by an expression. An expression is a 'single', which will be explained in a second, followed by zero or more arguments, also singles, optionally followed by a 'chain'. A single is a type of simple expression. It's any expression which contains no arguments, essentially. In other words, it's a single function reference, a literal, a compound, or a switch.
+
+Besides literals, function references are the simplest type of single. A function reference is an identifier optionally followed by a `.` and another idenentifier. If the second part is absent, the first identifier is assumed to refer to an argument to the current function or, if none match, then to another function declared elsewhere in the same module. If the second part is present, then the first is assumed to be a reference to an import, and the second is a function defined in the imported module. The first is a namespace, in other words. An important thing to note is that only functions declared in imported modules can be accessed from the current module, not modules imported by those other modules.
+
+Switches are WDTE's only conditional expression. They also contain the only non-symbolic keywords in the language. A switch starts with the keyword `switch`, followed by an expression, followed by zero or more semicolon-seperated cases in squigly braces. A case is an expression, the assignment operator, and another expression. Cases are evaluated in the order that they appear. If any of them match the initial expression, then the right-hand side of that case is returned. In place of an expression on the left-hand side, the keyword `default` may be used. If a default case is encountered while checking cases, it is always returned. Once a case is returned, no more cases will be checked. Note that the last case must be followed by a semicolon, unlike with arrays.
+
+[library-overview]: Library
