@@ -56,7 +56,7 @@ Now that the initial definitions are out of the way, how about an example with a
 02
 03 # fib returns the nth Fibonacci number.
 04 fib n => switch n {
-05   0 => 0;
+05   0 => 0; 1 => 1;
 06   default => + (fib (- n 1)) (fib (- n 2));
 07 };
 08
