@@ -104,5 +104,5 @@ Now that you've finished the language overview, it would be prudent to read the 
 
 Get it?
 
-[playground]: https://deedlefake.com/wdte
+[playground]: https://deedlefake.github.io/wdte
 [library-overview]: Library
