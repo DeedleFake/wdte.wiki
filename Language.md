@@ -55,7 +55,8 @@ Here's a list of all of the keywords, including symbols:
 
 Comments begin with a `#` and run until the end of the line.
 
-### Example
+Example
+=======
 
 Now that the initial definitions are out of the way, how about an example with a line-by-line walkthrough? The following module contains every syntactic structure in the language.
 
