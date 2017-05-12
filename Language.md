@@ -34,6 +34,8 @@ WDTE only has a handful of types of literals:
   <dd>Array literals are semicolon seperated lists of expressions contained between square brackets. For example, `[3; 5]`. A semicolon before the closing square bracket is technically required by the grammar, but the scanner will insert it automatically if there isn't one there explicitly. In general, don't include the semicolon for single-line literals, but do include it for multiline literals.</dd>
 </dl>
 
+There are a few more built-in types, such as booleans, but they are not usable by default. There is, however, a standard library which includes functions for dealing with them.
+
 ### Keywords and Symbols
 
 Along with the above literals, there are a number of keywords and symbols, as well as identifiers. Identifiers are differentiated from strings by not being surrounded by quotes. Other than that, they may contain any character that wouldn't cause an ambiguity with the keywords, symbols, or literals. For example, the aforementioned `+3` is a valid identifier. Don't use it though. That would be dumb. Identifiers are used for denoting functions, arguments, and imports.
@@ -67,7 +69,7 @@ Now that the initial definitions are out of the way, how about an example with a
 01
 02 # fib returns the nth Fibonacci number.
 03 memo fib n => switch n {
-04   0 => 0; 1 => 1;
+04   == 0 => 0; == 1 => 1;
 05   default => + (fib (- n 1)) (fib (- n 2));
 06 };
 07
@@ -103,7 +105,11 @@ Besides literals, function references are the simplest type of single. A functio
 
 ### Switches
 
-Switches are WDTE's only conditional expression. A switch starts with the keyword `switch`, followed by an expression, followed by zero or more semicolon-seperated cases in squigly braces. A case is an expression, the assignment operator, and another expression. Cases are evaluated in the order that they appear. If any of them match the initial expression, then the right-hand side of that case is returned. In place of an expression on the left-hand side, the keyword `default` may be used. If a default case is encountered while checking cases, it is always returned. Once a case is returned, no more cases will be checked. Note that the last case must be followed by a semicolon, unlike with arrays.
+Switches are WDTE's only conditional expression. A switch starts with the keyword `switch`, followed by an expression, followed by zero or more semicolon-seperated cases in squigly braces. A case is an expression, the assignment operator, and another expression. Cases are evaluated in the order that they appear.
+
+Cases work a bit oddly. Essentially, the left-hand side of a case is evaluated. Then, the initial condition is passed to the output of the left-hand side. If the result of *that* is a boolean true, then the case is picked. If it's any other value, then the case is rejected. If a case is picked, then the right-hand side is evaluated and returned.
+
+In place of an expression on the left-hand side, the keyword `default` may be used. If a default case is encountered while checking cases, it is always returned. Once a case is returned, no more cases will be checked. Note that the last case must be followed by a semicolon, unlike with arrays.
 
 ### Compounds
 
