@@ -65,7 +65,7 @@ Now that the initial definitions are out of the way, how about an example with a
 00 'stream' => s;
 01
 02 # fib returns the nth Fibonacci number.
-03 fib n => switch n {
+03 memo fib n => switch n {
 04   0 => 0; 1 => 1;
 05   default => + (fib (- n 1)) (fib (- n 2));
 06 };
@@ -89,13 +89,21 @@ The second thing to note is the overall structure. A WDTE script, or module, is,
 
 ### Function Declarations
 
-Now lets walk through the function definitions. Lines 3 through 6 contain a definition for a simple, recursive Fibonacci number calculator. A function declaration is an identifier followed by zero or more argument declarations, which are also identifiers, followed by the assignment operator, followed by an expression. An expression is a 'single', which will be explained in a second, followed by zero or more arguments, also singles, optionally followed by a 'chain'. A single is a type of simple expression. It's any expression which contains no arguments, essentially. In other words, it's a single function reference, a literal, a compound, or a switch.
+Now lets walk through the function definitions. Lines 3 through 6 contain a definition for a simple, recursive Fibonacci number calculator. A function declaration is zero or more modifiers, an identifier, by zero or more argument declarations, which are also identifiers, followed by the assignment operator, followed by an expression.
+
+In this case, `fib` has been declared as a 'memo', a special type of function that checks if the same input has been passed to it twice and returns a result cached from the first time around. Memos have a couple of quirks, but they're a good fit for something like a recursive Fibonacci function. Without declaring it as a memo, passing it a high argument, such as `fib 100`, will use a lot of system resources, and probably take quite a while. A memo, on the other hand, can calculate it in less than a second.
+
+Memos are useful, but one must take care when declaring them. For one thing, there is some overhead in looking values up in the cache. It's a good tradeoff for something that uses heavy amounts of branching recursion, such as `fib`, or something that you'll be calling a lot which takes a while to calculate, but it's something to keep in mind. Another thing to keep in mind is that a memo will only ever run once for a given set of arguments. This means that it is generally a bad idea to memoize a function that calls Go code, as the Go code might do something different when called a second time with the same arguments. Finally, memos also have an odd effect on their arguments. Specifically, they evaluate them when they are called, rather than later the way other functions do.
+
+### Expressions
+
+An expression is a 'single', which will be explained in a second, followed by zero or more arguments, also singles, optionally followed by a 'chain'. A single is a type of simple expression. It's any expression which contains no arguments, essentially. In other words, it's a single function reference, a literal, a compound, or a switch.
 
 Besides literals, function references are the simplest type of single. A function reference is an identifier optionally followed by a `.` and another idenentifier. If the second part is absent, the first identifier is assumed to refer to an argument to the current function or, if none match, then to another function declared elsewhere in the same module. If the second part is present, then the first is assumed to be a reference to an import, and the second is a function defined in the imported module. The first is a namespace, in other words. An important thing to note is that only functions declared in imported modules can be accessed from the current module, not modules imported by those other modules.
 
 ### Switches
 
-Switches are WDTE's only conditional expression. They also contain the only non-symbolic keywords in the language. A switch starts with the keyword `switch`, followed by an expression, followed by zero or more semicolon-seperated cases in squigly braces. A case is an expression, the assignment operator, and another expression. Cases are evaluated in the order that they appear. If any of them match the initial expression, then the right-hand side of that case is returned. In place of an expression on the left-hand side, the keyword `default` may be used. If a default case is encountered while checking cases, it is always returned. Once a case is returned, no more cases will be checked. Note that the last case must be followed by a semicolon, unlike with arrays.
+Switches are WDTE's only conditional expression. A switch starts with the keyword `switch`, followed by an expression, followed by zero or more semicolon-seperated cases in squigly braces. A case is an expression, the assignment operator, and another expression. Cases are evaluated in the order that they appear. If any of them match the initial expression, then the right-hand side of that case is returned. In place of an expression on the left-hand side, the keyword `default` may be used. If a default case is encountered while checking cases, it is always returned. Once a case is returned, no more cases will be checked. Note that the last case must be followed by a semicolon, unlike with arrays.
 
 ### Compounds
 
