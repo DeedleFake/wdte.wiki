@@ -52,6 +52,7 @@ Here's a list of all of the keywords, including symbols:
 * `;`
 * `switch`
 * `default`
+* `memo`
 
 Comments begin with a `#` and run until the end of the line.
 
