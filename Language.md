@@ -79,9 +79,8 @@ Now that the initial definitions are out of the way, how about an example with a
 13   s.new [5; 3; 8]
 14   -> s.map (+ 2)
 15   -> s.collect
-16   -> print
-17   ;
-18 );
+16   -> print;
+17 );
 ```
 
 Before getting to the line-by-line walkthrough, there are a couple of things to note about this example. The first is that if you parse the above code with the library and try to run a function, it will crash. WDTE defaults to having almost no functions defined for it at all. This includes basic functions such as `+`, `print`, and others. There is a 'standard library', composed of several standard modules, but WDTE also doesn't know how to import modules without being told, including the standard library.
@@ -110,7 +109,7 @@ Switches are WDTE's only conditional expression. A switch starts with the keywor
 
 On the right-hand side of the default case on line 5 can be found several compounds. A compound is denoted by parantheses, which makes them look a tad lisp-like, but there are a few differences. A compound is a type of expression that contains a semicolon-seperated list of other expressions. Unlike arrays, however, compounds are not a type in and of themselves. When evaluated, a compound evaluates each expression in itself in turn, and returns the result of the last expression. Because of this, a compound containing only a single element, as on line 6, is effectively a subexpression. This allows function calls, complete with arguments, to be passed as arguments to other functions. In this case, the two recursive function calls necessary for a Fibonacci caluclation are being added together.
 
-Moving to the `main` function on lines 10 through 18, things get a little more interesting. The first thing to note is the use of the compound to make main essentially a series of expressions, rather than a simple single-expression form. In this form, a compound is used for bypassing the functional, expression-based syntax that the language defaults to. When main is evaluated, each of the two sub-expressions will be called in the order given. Note as well the trailing semicolon on the second expression; the rules regarding the last semicolon are the same for compounds as they are for arrays.
+Moving to the `main` function on lines 10 through 17, things get a little more interesting. The first thing to note is the use of the compound to make main essentially a series of expressions, rather than a simple single-expression form. In this form, a compound is used for bypassing the functional, expression-based syntax that the language defaults to. When main is evaluated, each of the two sub-expressions will be called in the order given. Note as well the trailing semicolon on the second expression; the rules regarding the last semicolon are the same for compounds as they are for arrays.
 
 ### Chains
 
