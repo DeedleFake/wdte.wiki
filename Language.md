@@ -127,7 +127,7 @@ The oddity here is the calling order. In a two element chain, both elements are 
 
 As a simpler example than the above, consider the previous call to `print`. Rather than using a compound, the expression could have been `fib 5 -> print`. This does require the definition of `print` to be set up to handle the usage, but this is as simple as having `print` return itself when given no arguments. If it does, then it will simply be called again with the expression `fib 5` as an argument the second time.
 
-### Variable numbers of arguments.
+### Variable Numbers of Arguments
 
 Before finishing explaining expression evaluation, there is one other detail to note. Taking a page from Haskell, functions defined in the script itself may be called with less arguments than they were defined with. When this is done, another function is returned which takes the remaining arguments. This is, in fact, how passing functions around is done at all, as simply referencing the function is the same as calling it with no arguments. Functions defined in Go are not subject to this rule, but may be set up to work like this if they want to. Or they can do something else entirely.
 
