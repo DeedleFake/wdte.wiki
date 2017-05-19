@@ -4,7 +4,7 @@
 
 *Examples used in this document are designed to run in the [WDTE playground][playground].*
 
-WDTE ('why the') is a dynamically-typed, functional-ish, lazily-evaluated scripting language.
+WDTE is a dynamically-typed, functional-ish, lazily-evaluated scripting language.
 
 <dl>
   <dt>Dynamically-Typed</dt>
