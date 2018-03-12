@@ -28,7 +28,7 @@ WDTE only has a handful of types of literals:
   <dd>String literals can be either single or double quoted. In either case, several escape sequences are available, including `\n` and `\t` Literals may contain newline characters, which will be included by default. If the newline itself is escaped, it will not be included. Any other character, when escaped, is simply included in the string.</dd>
 
   <dt>Numbers</dt>
-  <dd>Number literals may be any positive or negative floating point number. If the number is positive, it can *not* be preceded by a `+`. `3`, `-3`, `-3.5`, and `3.5` are all valid literals. `+3` is not.</dd>
+  <dd>Number literals may be any positive or negative floating point number. If the number is positive, it can <em>not</em> be preceded by a `+`. `3`, `-3`, `-3.5`, and `3.5` are all valid literals. `+3` is not.</dd>
 
   <dt>Arrays</dt>
   <dd>Array literals are semicolon seperated lists of expressions contained between square brackets. For example, `[3; 5]`. A semicolon before the closing square bracket is technically required by the grammar, but the scanner will insert it automatically if there isn't one there explicitly. In general, don't include the semicolon for single-line literals, but do include it for multiline literals.</dd>
@@ -44,6 +44,7 @@ Here's a list of all of the keywords, including symbols:
 
 * `.`
 * `->`
+* `--`
 * `{`
 * `}`
 * `[`
@@ -52,38 +53,41 @@ Here's a list of all of the keywords, including symbols:
 * `)`
 * `=>`
 * `;`
+* `:`
+* `(@`
 * `switch`
 * `default`
 * `memo`
+* `let`
+* `import`
 
 Comments begin with a `#` and run until the end of the line.
 
 Example
 =======
 
-Now that the initial definitions are out of the way, how about an example with a line-by-line walkthrough? The following module contains every syntactic structure in the language.
+Now that the initial definitions are out of the way, how about an example with a line-by-line walkthrough?
 
 [Gist](https://gist.github.com/DeedleFake/765a94efa6721c6f69a8c7d4801792e2)
 ```
-00 'stream' => s;
-01
-02 # fib returns the nth Fibonacci number.
-03 memo fib n => switch n {
-04   == 0 => 0; == 1 => 1;
-05   default => + (fib (- n 1)) (fib (- n 2));
-06 };
-07
-08 # There isn't really an entrypoint per-se, but the client can call
-09 # any function it wants to at any time. May as well use 'main'.
-10 main => (
-11   print (fib 5);
-12
-13   s.new [5; 3; 8]
-14   -> s.map (+ 2)
-15   -> s.collect
-16   -> print;
-17 );
+01 let s => import 'stream';
+02
+03 # fib returns the nth Fibonacci number.
+04 let memo fib n => switch n {
+05	== 0 => 0; == 1 => 1;
+06	default => + (fib (- n 1)) (fib (- n 2));
+07 };
+08
+09 print (fib 5);
+10
+11 s.new [5; 3; 8]
+12	-> s.map (+ 2)
+13	-> s.collect
+14	-> print
+15	;
 ```
+
+# TODO: Fix everything below this line. It hasn't been updated since #58 was finished.
 
 Before getting to the line-by-line walkthrough, there are a couple of things to note about this example. The first is that if you parse the above code with the library and try to run a function, it will crash. WDTE defaults to having almost no functions defined for it at all. This includes basic functions such as `+`, `print`, and others. There is a 'standard library', composed of several standard modules, but WDTE also doesn't know how to import modules without being told, including the standard library.
 
